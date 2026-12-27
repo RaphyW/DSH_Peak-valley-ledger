@@ -22,6 +22,9 @@ window.__ModuleLoader__.load({
 
     const NS = 'peak-valley-ledger'
     const PROJECTION_KEY = 'peakValleyCost'
+    const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2
+    const PANEL_GUTTER = 24
+    const PANEL_TOP_GAP = 20
 
     // Russian, Japanese, etc. fall back to English through the host locale chain.
     const zh = {
@@ -176,6 +179,18 @@ window.__ModuleLoader__.load({
         line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
       }
 
+      .pvl-root,
+      .pvl-panel {
+        --pvl-peak-color: #BF360C; /* Material Deep Orange 900 */
+        --pvl-valley-color: #2E7D32; /* Material Green 800 */
+      }
+
+      body[data-ds-dark-theme] .pvl-root,
+      body[data-ds-dark-theme] .pvl-panel {
+        --pvl-peak-color: #FF8A65; /* Material Deep Orange 300 */
+        --pvl-valley-color: #81C784; /* Material Green 300 */
+      }
+
       .pvl-pill {
         display: inline-flex;
         align-items: center;
@@ -212,13 +227,16 @@ window.__ModuleLoader__.load({
         height: 14px;
       }
 
-      .pvl-icon.pvl-period-peak { color: var(--dsw-alias-state-warn-label); }
-      .pvl-icon.pvl-period-offPeak { color: var(--dsw-alias-link); }
+      .pvl-icon.pvl-period-peak { color: var(--pvl-peak-color); }
+      .pvl-icon.pvl-period-offPeak { color: var(--pvl-valley-color); }
 
       .pvl-period {
         color: inherit;
         line-height: inherit;
       }
+
+      .pvl-period-text.pvl-period-peak { color: var(--pvl-peak-color); }
+      .pvl-period-text.pvl-period-offPeak { color: var(--pvl-valley-color); }
 
       .pvl-sep {
         width: 2px;
@@ -249,15 +267,15 @@ window.__ModuleLoader__.load({
       }
 
       .pvl-panel {
-        padding: 16px;
+        padding: 12px;
         border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: var(--dsw-radius-lg, 14px);
+        border-radius: 12px;
         background: var(--dsw-specific-menu);
         box-shadow: var(--dsw-elevation-prominent);
         color: var(--dsw-alias-label-secondary);
         font-family: inherit;
         font-size: 12px;
-        line-height: 18px;
+        line-height: 17px;
         text-align: left;
         cursor: default;
         outline: none;
@@ -269,7 +287,7 @@ window.__ModuleLoader__.load({
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 9px 12px;
+        gap: 7px 9px;
       }
 
       .pvl-period-badge {
@@ -277,13 +295,13 @@ window.__ModuleLoader__.load({
         flex: none;
         align-items: center;
         gap: 5px;
-        padding: 2px 7px;
+        padding: 2px 6px;
         border-radius: 999px;
         background: var(--dsw-specific-selector);
         color: var(--dsw-alias-label-primary);
         font-size: 11px;
         font-weight: 550;
-        line-height: 18px;
+        line-height: 17px;
         white-space: nowrap;
       }
 
@@ -297,20 +315,20 @@ window.__ModuleLoader__.load({
 
       .pvl-next strong {
         color: var(--dsw-alias-label-primary);
-        font-size: 11.5px;
+        font-size: 11px;
         font-weight: 550;
-        line-height: 1.45;
+        line-height: 1.4;
         overflow-wrap: anywhere;
       }
 
       .pvl-next span {
         color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
-        line-height: 1.45;
+        font-size: 10px;
+        line-height: 1.4;
       }
 
       .pvl-divider {
-        margin: 13px 0;
+        margin: 10px 0;
         border-top: 0.5px solid var(--dsw-alias-border-l2);
       }
 
@@ -318,7 +336,7 @@ window.__ModuleLoader__.load({
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 16px;
+        gap: 12px;
       }
 
       .pvl-total-label {
@@ -336,7 +354,7 @@ window.__ModuleLoader__.load({
 
       .pvl-total-value {
         color: var(--dsw-alias-label-primary);
-        font-size: 25px;
+        font-size: 22px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.02em;
@@ -345,7 +363,7 @@ window.__ModuleLoader__.load({
       }
 
       .pvl-total-meta {
-        margin-top: 5px;
+        margin-top: 4px;
         color: var(--dsw-alias-label-tertiary);
         font-size: 10.5px;
         line-height: 1.5;
@@ -354,19 +372,19 @@ window.__ModuleLoader__.load({
       .pvl-splits {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
+        gap: 5px;
+        margin-top: 9px;
       }
 
       .pvl-split {
         display: inline-flex;
         align-items: baseline;
         gap: 5px;
-        padding: 3px 7px;
+        padding: 2.5px 6px;
         border-radius: 7px;
         background: var(--dsw-alias-interactive-bg-hover);
         color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
+        font-size: 10px;
         line-height: 1.5;
         white-space: nowrap;
       }
@@ -382,13 +400,13 @@ window.__ModuleLoader__.load({
       }
 
       .pvl-section {
-        margin-top: 15px;
+        margin-top: 11px;
       }
 
       .pvl-section-title {
-        margin: 0 0 7px;
+        margin: 0 0 5px;
         color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
+        font-size: 10px;
         font-weight: 550;
         letter-spacing: 0.02em;
         line-height: 1.5;
@@ -397,7 +415,7 @@ window.__ModuleLoader__.load({
       .pvl-rows {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
         margin: 0;
       }
 
@@ -405,7 +423,7 @@ window.__ModuleLoader__.load({
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 16px;
+        gap: 12px;
         min-width: 0;
       }
 
@@ -427,15 +445,16 @@ window.__ModuleLoader__.load({
       }
 
       .pvl-row-sub {
-        margin-left: 6px;
+        margin-left: 5px;
         color: var(--dsw-alias-label-tertiary);
-        font-size: 10.5px;
-        white-space: nowrap;
+        font-size: 10px;
+        overflow-wrap: anywhere;
+        white-space: normal;
       }
 
       .pvl-row code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-        font-size: 11px;
+        font-size: 10.5px;
       }
 
       .pvl-unpriced {
@@ -445,7 +464,7 @@ window.__ModuleLoader__.load({
       .pvl-calls {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
       }
 
       .pvl-call {
@@ -459,7 +478,7 @@ window.__ModuleLoader__.load({
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 14px;
+        gap: 10px;
       }
 
       .pvl-call-model {
@@ -467,7 +486,7 @@ window.__ModuleLoader__.load({
         overflow: hidden;
         color: var(--dsw-alias-label-secondary);
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-        font-size: 10.5px;
+        font-size: 10px;
         line-height: 1.45;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -476,7 +495,7 @@ window.__ModuleLoader__.load({
       .pvl-call-price {
         flex: none;
         color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
+        font-size: 10px;
         font-variant-numeric: tabular-nums;
         line-height: 1.45;
         white-space: nowrap;
@@ -484,20 +503,20 @@ window.__ModuleLoader__.load({
 
       .pvl-call-meta {
         color: var(--dsw-alias-label-tertiary);
-        font-size: 10px;
-        line-height: 1.5;
+        font-size: 9.5px;
+        line-height: 1.45;
       }
 
       .pvl-warning {
         display: flex;
-        gap: 8px;
-        margin-top: 13px;
-        padding: 8px 9px;
+        gap: 7px;
+        margin-top: 10px;
+        padding: 7px 8px;
         border-radius: 8px;
         background: var(--dsw-alias-state-warn-tertiary);
         color: var(--dsw-alias-label-secondary);
-        font-size: 10.5px;
-        line-height: 1.55;
+        font-size: 10px;
+        line-height: 1.5;
       }
 
       .pvl-warning-icon {
@@ -513,24 +532,24 @@ window.__ModuleLoader__.load({
       }
 
       .pvl-empty {
-        margin: 14px 0 0;
+        margin: 10px 0 0;
         color: var(--dsw-alias-label-tertiary);
-        font-size: 11px;
-        line-height: 1.55;
+        font-size: 10.5px;
+        line-height: 1.5;
       }
 
       .pvl-footnote {
-        margin: 14px 0 0;
-        padding-top: 11px;
+        margin: 10px 0 0;
+        padding-top: 8px;
         border-top: 0.5px solid var(--dsw-alias-border-l2);
         color: var(--dsw-alias-label-tertiary);
         font-size: 10px;
-        line-height: 1.55;
+        line-height: 1.45;
       }
 
       .pvl-footnote span {
         display: block;
-        margin-top: 4px;
+        margin-top: 3px;
         opacity: 0.86;
       }
 
@@ -745,6 +764,25 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Color the first occurrence of a period word inside a localized sentence
+     * without changing the sentence's translation key.
+     * @param {string} text - Full localized sentence.
+     * @param {string} label - The localized period word inside it.
+     * @param {string} className - Semantic color class.
+     * @returns {string | object} Plain text, or a fragment with one colored span.
+     */
+    function highlightPeriod(text, label, className) {
+      if (label === '') return text
+      const index = text.indexOf(label)
+      if (index === -1) return text
+      return h(Fragment, null,
+        text.slice(0, index),
+        h('span', { className, key: 'period' }, label),
+        text.slice(index + label.length),
+      )
+    }
+
+    /**
      * Build the trigger's full accessible sentence.
      * @param {string} periodLabel - Full period label.
      * @param {object} data - View.
@@ -880,10 +918,15 @@ window.__ModuleLoader__.load({
       let nextTitle = t('panel.next.none')
       let nextWhen = t('panel.next.noneWhen')
       if (next !== null) {
-        nextTitle = t('panel.next.in', {
-          duration: formatDuration(next.at - now, t),
-          period: t(`period.${next.period}`),
-        })
+        const nextPeriodLabel = t(`period.${next.period}`)
+        nextTitle = highlightPeriod(
+          t('panel.next.in', {
+            duration: formatDuration(next.at - now, t),
+            period: nextPeriodLabel,
+          }),
+          nextPeriodLabel,
+          `pvl-period-text pvl-period-${next.period}`,
+        )
         const parts = offsetParts(next.at, offset)
         nextWhen = t('panel.when', {
           weekday: t(`weekday.${parts.weekday}`),
@@ -894,7 +937,7 @@ window.__ModuleLoader__.load({
       content.push(h('div', { className: 'pvl-period-line', key: 'period-line' },
         h('span', { className: 'pvl-period-badge' },
           h(Icon, { name: periodInfo.period === 'peak' ? 'sun' : 'moon', className: `pvl-period-${periodInfo.period}` }),
-          h('span', null, currentLabel),
+          h('span', { className: `pvl-period-text pvl-period-${periodInfo.period}` }, currentLabel),
         ),
         h('div', { className: 'pvl-next' },
           h('strong', null, nextTitle),
@@ -920,17 +963,17 @@ window.__ModuleLoader__.load({
       if (hasPriced) {
         const splits = [
           h('div', { className: 'pvl-split', key: 'peak' },
-            h('span', null, t('period.peak')),
+            h('span', { className: 'pvl-period-text pvl-period-peak' }, t('period.peak')),
             h('strong', null, money(data.peakMicros)),
           ),
           h('div', { className: 'pvl-split', key: 'off-peak' },
-            h('span', null, t('period.offPeak')),
+            h('span', { className: 'pvl-period-text pvl-period-offPeak' }, t('period.offPeak')),
             h('strong', null, money(data.offPeakMicros)),
           ),
         ]
         if (data.savingsMicros > 0) {
           splits.push(h('div', { className: 'pvl-split pvl-split-saved', key: 'saved' },
-            h('span', null, t('panel.saved')),
+            h('span', { className: 'pvl-period-text pvl-period-offPeak' }, t('panel.saved')),
             h('strong', null, money(data.savingsMicros)),
           ))
         }
@@ -1009,7 +1052,12 @@ window.__ModuleLoader__.load({
               ' · ',
               useLabel(call.use, t),
               ' · ',
-              call.period === null ? t('period.unknown') : t(`period.${call.period}`),
+              call.period === null
+                ? t('period.unknown')
+                : h('span', {
+                  className: `pvl-period-text pvl-period-${call.period}`,
+                  key: 'period',
+                }, t(`period.${call.period}`)),
             ))),
           ),
         ))
@@ -1095,13 +1143,24 @@ window.__ModuleLoader__.load({
         if (root === null) return null
         const rect = root.getBoundingClientRect()
         if (rect.width === 0 && rect.height === 0) return null
-        const width = Math.min(420, Math.max(0, window.innerWidth - 24))
-        const left = Math.min(
-          Math.max(12, rect.left + rect.width / 2 - width / 2),
-          Math.max(12, window.innerWidth - width - 12),
+        const viewportWidth = window.innerWidth
+        const viewportHeight = window.innerHeight
+        const availableWidth = Math.max(0, viewportWidth - PANEL_GUTTER * 2)
+        const availableHeight = Math.max(0, rect.top - PANEL_TOP_GAP)
+        let maxHeight = Math.min(
+          availableHeight,
+          Math.round(viewportHeight / GOLDEN_RATIO),
         )
-        const bottom = Math.max(8, window.innerHeight - rect.top + 8)
-        const maxHeight = Math.max(0, rect.top - 20)
+        let width = Math.round(maxHeight / GOLDEN_RATIO)
+        if (width > availableWidth) {
+          width = availableWidth
+          maxHeight = Math.min(maxHeight, Math.round(width * GOLDEN_RATIO))
+        }
+        const left = Math.min(
+          Math.max(PANEL_GUTTER, rect.left + rect.width / 2 - width / 2),
+          Math.max(PANEL_GUTTER, viewportWidth - width - PANEL_GUTTER),
+        )
+        const bottom = Math.max(8, viewportHeight - rect.top + 8)
         return {
           position: 'fixed',
           left: `${Math.round(left)}px`,
@@ -1234,7 +1293,7 @@ window.__ModuleLoader__.load({
         name: periodInfo.period === 'peak' ? 'sun' : 'moon',
         className: `pvl-period-${periodInfo.period}`,
       }),
-      h('span', { className: 'pvl-period' }, periodShort),
+      h('span', { className: `pvl-period pvl-period-text pvl-period-${periodInfo.period}` }, periodShort),
       h('span', { className: 'pvl-sep', 'aria-hidden': true }),
       h('span', { className: 'pvl-amount' }, amount),
       warning

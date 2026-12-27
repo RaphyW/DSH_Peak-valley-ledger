@@ -93,6 +93,20 @@ function esc(value) {
 }
 
 /**
+ * Wrap the first occurrence of a period word in a semantic-color span.
+ * @param {string} text - Full localized sentence.
+ * @param {string} label - Localized period word inside the sentence.
+ * @param {string} className - Semantic class names.
+ * @returns {string} Escaped HTML string.
+ */
+function highlightPeriodHtml(text, label, className) {
+  if (label === '') return esc(text)
+  const index = text.indexOf(label)
+  if (index === -1) return esc(text)
+  return `${esc(text.slice(0, index))}<span class="${className}">${esc(label)}</span>${esc(text.slice(index + label.length))}`
+}
+
+/**
  * Group an integer string with commas.
  * @param {string} value - Digits, possibly with a decimal part.
  * @returns {string} Grouped string.
@@ -392,7 +406,7 @@ function renderPill(state) {
     `<span class="pv-pill${compact ? ' pv-pill-compact' : ''}${extraClass === '' ? '' : ` ${extraClass}`}"`,
     ` role="img" aria-label="${esc(aria)}" title="${esc(aria)}">`,
     iconMarkup,
-    `<span class="pv-pill-period">${label}</span>`,
+    `<span class="pv-pill-period pv-period-text pv-period-${period}">${label}</span>`,
     '<span class="pv-pill-sep" aria-hidden="true"></span>',
     `<span class="pv-pill-amount">${esc(amount)}</span>`,
     warning ? '<span class="pv-warn-dot" aria-hidden="true"></span>' : '',
@@ -544,6 +558,7 @@ function renderModelRow(model) {
  */
 function renderRecentCall(call) {
   const period = call.period === 'peak' ? '峰时' : call.period === 'offPeak' ? '谷时' : '未定时段'
+  const periodClass = call.period === null ? '' : ` pv-period-text pv-period-${call.period}`
   const cost = call.priced ? approxMoney(call.costMicros) : '未定价'
   return [
     '<div class="pv-call">',
@@ -556,7 +571,7 @@ function renderRecentCall(call) {
     '<span class="pv-meta-dot" aria-hidden="true">·</span>',
     `<span>${esc(call.useLabel)}</span>`,
     '<span class="pv-meta-dot" aria-hidden="true">·</span>',
-    `<span class="pv-period-tag">${period}</span>`,
+    `<span class="pv-period-tag${periodClass}">${period}</span>`,
     '</div>',
     '</div>',
   ].join('')
@@ -573,6 +588,13 @@ function renderPanel(session) {
   const nextTitle = session.next === null
     ? '未来 370 天内没有已知的时段切换'
     : `${duration(session.next.at - session.now)}后转${PERIOD_LABELS[session.next.period]}`
+  const nextTitleHTML = session.next === null
+    ? esc(nextTitle)
+    : highlightPeriodHtml(
+      nextTitle,
+      PERIOD_LABELS[session.next.period],
+      `pv-period-text pv-period-${session.next.period}`,
+    )
   const nextWhen = session.next === null
     ? '时段由当前价目规则决定'
     : `北京时间 · ${beijingWeekdayTime(session.next.at)}`
@@ -588,10 +610,10 @@ function renderPanel(session) {
 
   const splitBits = []
   if (session.pricedCalls.length > 0) {
-    splitBits.push(`<div class="pv-split"><span>峰时</span><strong>${money(session.peakMicros)}</strong></div>`)
-    splitBits.push(`<div class="pv-split"><span>谷时</span><strong>${money(session.offPeakMicros)}</strong></div>`)
+    splitBits.push(`<div class="pv-split"><span class="pv-period-text pv-period-peak">峰时</span><strong>${money(session.peakMicros)}</strong></div>`)
+    splitBits.push(`<div class="pv-split"><span class="pv-period-text pv-period-offPeak">谷时</span><strong>${money(session.offPeakMicros)}</strong></div>`)
     if (session.savingsMicros > 0) {
-      splitBits.push(`<div class="pv-split pv-split-saved"><span>谷时已省</span><strong>${money(session.savingsMicros)}</strong></div>`)
+      splitBits.push(`<div class="pv-split pv-split-saved"><span class="pv-period-text pv-period-offPeak">谷时已省</span><strong>${money(session.savingsMicros)}</strong></div>`)
     }
   }
 
@@ -622,8 +644,8 @@ function renderPanel(session) {
   return [
     '<section class="pv-panel" aria-label="会话费用（静态样例）">',
     '<div class="pv-period-line">',
-    `<span class="pv-period-badge pv-period-${session.current.period}">${currentIcon}<span>${currentLabel}</span></span>`,
-    `<div class="pv-next"><strong>${esc(nextTitle)}</strong><span>${esc(nextWhen)}</span></div>`,
+    `<span class="pv-period-badge pv-period-${session.current.period}">${currentIcon}<span class="pv-period-text pv-period-${session.current.period}">${currentLabel}</span></span>`,
+    `<div class="pv-next"><strong>${nextTitleHTML}</strong><span>${esc(nextWhen)}</span></div>`,
     '</div>',
     '<div class="pv-rule"></div>',
     '<div class="pv-total">',
