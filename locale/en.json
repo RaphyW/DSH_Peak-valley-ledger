@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Peak-valley ledger",
+    "description": "Shows the current API peak/off-peak period and the estimated cost of this conversation beside the native token readings. Expand to see the breakdown by usage, purpose, model, and recent calls. Costs use the published price list and include only priced model calls recorded in the session log; actual charges are determined by platform billing."
+  }
+}

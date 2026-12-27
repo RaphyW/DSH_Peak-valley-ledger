@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>峰谷账本 · 静态预览</title>
+<style>
+:root {
+  color-scheme: light;
+  --pv-page: #eef0f4;
+  --pv-card: #ffffff;
+  --pv-ink: #171a20;
+  --pv-muted: #606a78;
+  --pv-faint: #808998;
+  --pv-line: #e3e7ed;
+  --pv-line-strong: #d5dbe4;
+  --pv-accent: #3d5fc5;
+  --pv-accent-soft: #edf1fb;
+  --pv-preview-blue: #3d5fc5;
+  --pv-warm: #ad6a22;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "HarmonyOS Sans SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--pv-page);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -4%, rgb(89 118 206 / 9%), transparent 30rem),
+    radial-gradient(circle at 92% 8%, rgb(221 150 67 / 8%), transparent 28rem),
+    var(--pv-page);
+  color: var(--pv-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--pv-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.pv-page {
+  width: min(1220px, 100%);
+  margin: 0 auto;
+  padding: 34px clamp(18px, 4vw, 48px) 64px;
+}
+
+.pv-hero {
+  padding-bottom: 26px;
+  border-bottom: 1px solid rgb(15 17 21 / 11%);
+}
+
+.pv-kicker {
+  margin: 0 0 10px;
+  color: #6f7886;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+}
+
+.pv-hero-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.pv-title {
+  margin: 0 0 7px;
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.pv-subtitle {
+  max-width: 580px;
+  margin: 0;
+  color: var(--pv-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.pv-stamp {
+  flex: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 13px;
+  border: 1px dashed #b7c0cd;
+  border-radius: 10px;
+  color: #4d5868;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(-1.2deg);
+}
+
+.pv-stamp span {
+  color: #8a5a20;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.pv-disclaimer {
+  max-width: 920px;
+  margin: 18px 0 0;
+  padding-left: 13px;
+  border-left: 2px solid #cc8b43;
+  color: #596473;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.pv-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 14px 0 0;
+  color: #7b8492;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pv-meta-line b {
+  color: #465163;
+  font-weight: 600;
+}
+
+.pv-grid-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.pv-card {
+  min-width: 0;
+  padding: clamp(17px, 2.5vw, 23px);
+  border: 1px solid var(--pv-line);
+  border-radius: 18px;
+  background: var(--pv-card);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%);
+}
+
+.pv-block {
+  margin-top: 38px;
+}
+
+.pv-block-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.pv-num {
+  color: #5c6c87;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.pv-block-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pv-caption {
+  margin: 0 0 15px;
+  color: #65707e;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.pv-caption-small {
+  margin-top: 12px;
+  margin-bottom: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* The real plugin inherits DSH's tokens. These are close approximations for
+   the offline preview; they are not a replacement for the host theme. */
+.pv-light {
+  color-scheme: light;
+  --dsw-alias-bg-base: #ffffff;
+  --dsw-alias-bg-layer-1: #ffffff;
+  --dsw-alias-bg-layer-2: #ffffff;
+  --dsw-alias-bg-overlay: #e9ecf2;
+  --dsw-alias-border-l1: rgb(0 0 0 / 4%);
+  --dsw-alias-border-l2: rgb(0 0 0 / 10%);
+  --dsw-alias-label-primary: #0f1115;
+  --dsw-alias-label-secondary: #61666b;
+  --dsw-alias-label-tertiary: #81858c;
+  --dsw-alias-interactive-bg-hover: rgb(38 49 72 / 6%);
+  --dsw-alias-state-warn-label: #dd8629;
+  --dsw-alias-state-warn-primary: #f59e0b;
+  --dsw-alias-state-warn-tertiary: #fef5e7;
+  --dsw-alias-link: #4176e6;
+  --dsw-specific-menu: rgb(252 253 254 / 80%);
+  --dsw-specific-selector: #f5f6f7;
+  --dsw-radius-sm: 6px;
+  --dsw-radius-lg: 14px;
+  --dsw-elevation-prominent: 0 12px 40px rgb(15 17 21 / 14%), 0 2px 8px rgb(15 17 21 / 8%);
+  --pv-stage-bg:
+    radial-gradient(circle at 16% 15%, #ffffff 0, rgb(255 255 255 / 0%) 36%),
+    linear-gradient(135deg, #f7f8fa, #eef1f5 55%, #f4eee4);
+}
+
+.pv-dark {
+  color-scheme: dark;
+  --dsw-alias-bg-base: #151517;
+  --dsw-alias-bg-layer-1: #232324;
+  --dsw-alias-bg-layer-2: #2c2c2e;
+  --dsw-alias-bg-overlay: #43454a;
+  --dsw-alias-border-l1: rgb(255 255 255 / 6%);
+  --dsw-alias-border-l2: rgb(255 255 255 / 12%);
+  --dsw-alias-label-primary: #f9fafb;
+  --dsw-alias-label-secondary: #cfd3d6;
+  --dsw-alias-label-tertiary: #adb2b8;
+  --dsw-alias-interactive-bg-hover: rgb(255 255 255 / 8%);
+  --dsw-alias-state-warn-label: #dd8629;
+  --dsw-alias-state-warn-primary: #f59e0b;
+  --dsw-alias-state-warn-tertiary: #27241f;
+  --dsw-alias-link: #7aaaff;
+  --dsw-specific-menu: rgb(48 49 54 / 82%);
+  --dsw-specific-selector: #353638;
+  --dsw-radius-sm: 6px;
+  --dsw-radius-lg: 14px;
+  --dsw-elevation-prominent: 0 16px 48px rgb(0 0 0 / 50%), 0 2px 8px rgb(0 0 0 / 35%);
+  --pv-stage-bg:
+    radial-gradient(circle at 16% 12%, rgb(97 128 210 / 25%), transparent 38%),
+    linear-gradient(135deg, #1b1c21, #111216 60%, #1f1917);
+}
+
+.pv-theme {
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.pv-window {
+  padding: 16px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+}
+
+.pv-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.pv-bubble {
+  max-width: 84%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pv-bubble-user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.pv-bubble-assistant {
+  align-self: flex-start;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-bottom-left-radius: 4px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.pv-composer {
+  padding: 12px 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 17px;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 2px 12px rgb(15 17 21 / 5%);
+}
+
+.pv-inputline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pv-placeholder {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12.5px;
+}
+
+.pv-send {
+  flex: none;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-primary);
+  color: var(--dsw-alias-bg-base);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.pv-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 2px;
+  white-space: nowrap;
+}
+
+.pv-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 6px);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.pv-native {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.pv-pill-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.pv-pill-icon.pv-period-peak {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.pv-pill-icon.pv-period-offPeak {
+  color: var(--dsw-alias-link);
+}
+
+.pv-icon {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.pv-pill-period {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.pv-pill-sep {
+  width: 2px;
+  height: 2px;
+  margin: 0 1px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.pv-pill-amount {
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-warn-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-warn-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent);
+}
+
+.pv-new-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.pv-new-pill {
+  outline: 1px dashed var(--pv-preview-blue);
+  outline-offset: 2px;
+}
+
+.pv-new-tag {
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--pv-preview-blue);
+  box-shadow: 0 2px 5px rgb(61 95 197 / 25%);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.pv-context {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+.pv-context svg {
+  display: block;
+}
+
+.pv-ring-track {
+  fill: none;
+  stroke: var(--dsw-alias-border-l2);
+  stroke-width: 2;
+}
+
+.pv-ring-fill {
+  fill: none;
+  stroke: var(--dsw-alias-link);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pv-annotation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: #5e6977;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.pv-tag {
+  display: inline-flex;
+  padding: 1px 7px;
+  border: 1px solid #d4def8;
+  border-radius: 999px;
+  background: #eef2fd;
+  color: #3658ba;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.pv-states {
+  display: flex;
+  flex-direction: column;
+}
+
+.pv-state-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 0.5px solid #edf0f4;
+}
+
+.pv-state-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.pv-state-copy {
+  min-width: 0;
+}
+
+.pv-state-title {
+  color: #20242b;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.pv-state-desc {
+  margin-top: 2px;
+  color: #7b8492;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pv-state-pill {
+  display: inline-flex;
+  flex: none;
+}
+
+.pv-state-pill .pv-pill {
+  font-size: 12px;
+}
+
+.pv-fine {
+  margin: 16px 0 0;
+  padding-top: 13px;
+  border-top: 0.5px solid #edf0f4;
+  color: #7b8492;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.pv-expanded-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pv-panel-wrap {
+  min-width: 0;
+}
+
+.pv-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 18px;
+  background: var(--pv-stage-bg);
+}
+
+.pv-demo-label {
+  margin: 9px 2px 0;
+  color: #7b8492;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.pv-notes {
+  padding: 20px;
+}
+
+.pv-notes-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pv-note {
+  margin: 0 0 11px;
+  color: #5f6a78;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.pv-note b {
+  color: #2d3440;
+  font-weight: 600;
+}
+
+.pv-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 13px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-formula {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.pv-formula-key {
+  color: #2d3440;
+  font-weight: 600;
+}
+
+.pv-formula-value {
+  color: #65707e;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pv-formula-value strong {
+  color: #20242b;
+  font-weight: 650;
+}
+
+.pv-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 0.5px solid #edf0f4;
+  color: #65707e;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.pv-details summary {
+  cursor: pointer;
+  color: #374151;
+  font-weight: 550;
+}
+
+.pv-details summary::marker {
+  color: #8a94a3;
+}
+
+.pv-price-table {
+  width: 100%;
+  margin-top: 9px;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.pv-table-scroll {
+  overflow-x: auto;
+}
+
+.pv-price-table th,
+.pv-price-table td {
+  padding: 5px 6px;
+  border-bottom: 0.5px solid #edf0f4;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pv-price-table th {
+  color: #7b8492;
+  font-weight: 500;
+}
+
+.pv-price-table th:first-child,
+.pv-price-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.pv-price-table td:last-child,
+.pv-price-table th:last-child {
+  padding-right: 0;
+}
+
+.pv-variants {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pv-variant {
+  min-width: 0;
+}
+
+.pv-variant h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pv-variant > p {
+  margin: 0 0 13px;
+  color: #7b8492;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.pv-dark-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pv-variant-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.pv-variant-pills .pv-pill {
+  font-size: 12px;
+}
+
+.pv-phone {
+  width: min(360px, 100%);
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 30px;
+  background: #1b1c20;
+  box-shadow:
+    0 18px 40px rgb(15 17 21 / 20%),
+    inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+.pv-phone-screen {
+  padding: 12px 11px 16px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--dsw-alias-bg-base);
+}
+
+.pv-phone-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 13px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  white-space: nowrap;
+}
+
+.pv-phone .pv-pill {
+  gap: 5px;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+
+.pv-phone .pv-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.pv-phone .pv-panel {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-base);
+  box-shadow: 0 6px 20px rgb(15 17 21 / 8%);
+}
+
+.pv-phone .pv-total-value {
+  font-size: 22px;
+}
+
+.pv-phone .pv-period-line {
+  align-items: flex-start;
+}
+
+.pv-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-step {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  color: #56616f;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.pv-step::before {
+  content: "○";
+  color: #8a94a3;
+  line-height: 1.65;
+}
+
+.pv-step b {
+  color: #252c37;
+  font-weight: 600;
+}
+
+.pv-footer {
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(15 17 21 / 10%);
+  color: #7b8492;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.pv-footer p {
+  margin: 0 0 5px;
+}
+
+.pv-footer a {
+  overflow-wrap: anywhere;
+}
+
+/* Panel */
+.pv-panel {
+  width: min(420px, 100%);
+  padding: 16px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-lg, 14px);
+  background: var(--dsw-specific-menu);
+  box-shadow: var(--dsw-elevation-prominent);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+}
+
+.pv-period-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 12px;
+}
+
+.pv-period-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--dsw-specific-selector);
+  color: var(--dsw-alias-label-primary);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.pv-period-badge .pv-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.pv-period-badge.pv-period-peak .pv-icon {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.pv-period-badge.pv-period-offPeak .pv-icon {
+  color: var(--dsw-alias-link);
+}
+
+.pv-next {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pv-next strong {
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-primary);
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.pv-next span {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.pv-rule {
+  margin: 13px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.pv-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pv-total-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pv-total-label .pv-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.pv-total-value {
+  color: var(--dsw-alias-label-primary);
+  font-size: 25px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.pv-total-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 5px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.pv-meta-warn {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.pv-splits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.pv-split {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.pv-split strong {
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-split-saved strong {
+  color: var(--dsw-alias-label-primary);
+}
+
+.pv-panel-section {
+  margin-top: 15px;
+}
+
+.pv-panel-h {
+  margin: 0 0 7px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.pv-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+
+.pv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pv-row dt,
+.pv-row dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.pv-row dt {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.pv-row dd {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pv-row-sub {
+  margin-left: 6px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.pv-calls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pv-call {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pv-call-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pv-call-model {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pv-call-price {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.pv-call-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.pv-meta-dot {
+  opacity: 0.65;
+}
+
+.pv-period-tag {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.pv-unpriced {
+  color: var(--dsw-alias-state-warn-label);
+}
+
+.pv-warning {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--dsw-alias-state-warn-tertiary);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.pv-warning .pv-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.pv-warning p {
+  margin: 0;
+}
+
+.pv-footnote {
+  margin: 14px 0 0;
+  padding-top: 11px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.pv-footnote span {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.86;
+}
+
+@media (max-width: 980px) {
+  .pv-grid-two,
+  .pv-expanded-grid,
+  .pv-variants {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pv-hero-row {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .pv-page {
+    padding: 24px 14px 48px;
+  }
+
+  .pv-hero {
+    padding-bottom: 20px;
+  }
+
+  .pv-hero-row {
+    flex-wrap: wrap;
+  }
+
+  .pv-stamp {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .pv-disclaimer {
+    padding-left: 10px;
+    font-size: 12px;
+  }
+
+  .pv-meta-line {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pv-grid-two,
+  .pv-block {
+    margin-top: 22px;
+  }
+
+  .pv-window {
+    padding: 12px;
+  }
+
+  .pv-dock {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+
+  .pv-phone {
+    width: 100%;
+    padding: 8px;
+    border-radius: 24px;
+  }
+
+  .pv-phone-screen {
+    padding-right: 9px;
+    padding-left: 9px;
+    border-radius: 18px;
+  }
+
+  .pv-phone-dock {
+    gap: 5px;
+  }
+
+  .pv-formula {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .pv-stage {
+    padding: 14px;
+  }
+
+  .pv-notes {
+    padding: 16px;
+  }
+
+  .pv-price-table {
+    font-size: 10px;
+  }
+
+  .pv-step {
+    font-size: 12px;
+  }
+}
+
+</style>
+</head>
+<body>
+<main class="pv-page">
+  <header class="pv-hero">
+    <p class="pv-kicker">DSH PLUGIN · STATIC PREVIEW</p>
+    <div class="pv-hero-row">
+      <div>
+        <h1 class="pv-title">峰谷账本</h1>
+        <p class="pv-subtitle">在对话底部看见 API 峰谷时段，以及本会话的预估计费。</p>
+      </div>
+      <div class="pv-stamp" aria-label="尚未安装，样例数据">尚未安装<span>样例数据</span></div>
+    </div>
+    <p class="pv-disclaimer">这是信息结构与文案的静态预览：不接入 DSH、不读取本机会话，打开这个页面本身也不会调用模型。所有金额都是合成数据；最终的字体、间距和颜色以安装后的 DSH 主题为准。</p>
+    <p class="pv-meta-line"><span>样例时间 <b>2026-12-29 10:30（周二 · 北京时间）</b></span><span>价目核对 2026-12-26</span><span>尚未安装任何插件</span></p>
+  </header>
+
+  <div class="pv-grid-two">
+    <section class="pv-card" aria-labelledby="pv-position-title">
+      <header class="pv-block-head"><span class="pv-num">01</span><h2 id="pv-position-title">放在哪里</h2></header>
+      <p class="pv-caption">底栏从左到右：Token 用量 → 峰谷账本 → 上下文占用 → 会话统计。本插件固定在第二项，会话统计移到最右侧。</p>
+      <div class="pv-theme pv-light"><div class="pv-window"><div class="pv-thread" aria-label="对话背景示意"><div class="pv-bubble pv-bubble-user">这个对话大概花了多少？</div><div class="pv-bubble pv-bubble-assistant">看底部：峰谷时段和预估费用，点开是明细。</div></div><div class="pv-composer"><div class="pv-inputline"><span class="pv-placeholder">给峰谷账本发消息…</span><span class="pv-send" aria-hidden="true">↑</span></div></div><div class="pv-dock" aria-label="输入框下方读数，原生读数为位置示意"><span class="pv-pill pv-native" title="原生读数（示意）"><span class="pv-pill-icon" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.8"/><path d="M5.5 6v6c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8V6"/><path d="M5.5 12v6c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8v-6"/></svg></span><span>58.3K · 38%</span></span><span class="pv-new-wrap"><span class="pv-new-tag" aria-hidden="true">新增</span><span class="pv-pill pv-new-pill" role="img" aria-label="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。" title="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥3.24</span><span class="pv-warn-dot" aria-hidden="true"></span></span></span><span class="pv-context" role="img" aria-label="上下文占用 44%，原生读数示意" title="上下文已用 44%（原生读数示意）"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle class="pv-ring-track" cx="7" cy="7" r="5.5"/><circle class="pv-ring-fill" cx="7" cy="7" r="5.5" stroke-dasharray="15.21 34.56" transform="rotate(-90 7 7)"/></svg><span>44%</span></span><span class="pv-pill pv-native" title="原生读数（示意）"><span class="pv-pill-icon" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 17.5a8 8 0 1 1 13.6 0"/><path d="M12 13.2l3.8-3.1"/><circle cx="12" cy="13.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>3 轮 · 6 步 · 42.1 tok/s</span></span></div></div></div>
+      <p class="pv-caption pv-caption-small">Token 用量、上下文占用与会话统计是原生读数的位置示意，数值只用于展示；费用读数为新增项。</p>
+      <div class="pv-annotation"><span class="pv-tag">新增</span><span>本插件位于第二位：Token 用量之后、上下文占用之前；会话统计在视觉顺序上移到最右侧。实际安装后它会是一个可点击按钮，点击展开明细。</span></div>
+    </section>
+
+    <section class="pv-card" aria-labelledby="pv-states-title">
+      <header class="pv-block-head"><span class="pv-num">02</span><h2 id="pv-states-title">最小化时的状态</h2></header>
+      <p class="pv-caption">默认只显示当前时段的一个字（“峰”或“谷”）和本会话总额，金额不带“≈”；下面是不同会话的五种情况。</p>
+      <div class="pv-theme pv-light">
+        <div class="pv-states"><div class="pv-state-row"><div class="pv-state-copy"><div class="pv-state-title">峰 · 一次已计价调用</div><div class="pv-state-desc">样例 A：工作日 10:00 的 Flash 调用。</div></div><span class="pv-state-pill"><span class="pv-pill" role="img" aria-label="峰时，本会话预估费用约¥0.48。可展开查看明细。" title="峰时，本会话预估费用约¥0.48。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥0.48</span></span></span></div><div class="pv-state-row"><div class="pv-state-copy"><div class="pv-state-title">谷 · 同一用量的对照</div><div class="pv-state-desc">样例 A′：同一用量在国庆 10:00，按谷时价。</div></div><span class="pv-state-pill"><span class="pv-pill" role="img" aria-label="谷时，本会话预估费用约¥0.24。可展开查看明细。" title="谷时，本会话预估费用约¥0.24。可展开查看明细。"><span class="pv-pill-icon pv-period-offPeak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="pv-pill-period">谷</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥0.24</span></span></span></div><div class="pv-state-row"><div class="pv-state-copy"><div class="pv-state-title">部分未定价 · 混合样例</div><div class="pv-state-desc">A + B + C 已计价，D 未定价；金额旁有警示点。</div></div><span class="pv-state-pill"><span class="pv-pill" role="img" aria-label="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。" title="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥3.24</span><span class="pv-warn-dot" aria-hidden="true"></span></span></span></div><div class="pv-state-row"><div class="pv-state-copy"><div class="pv-state-title">全部未定价</div><div class="pv-state-desc">没有已计价金额时显示“未定价”，不显示 ¥0.00。</div></div><span class="pv-state-pill"><span class="pv-pill" role="img" aria-label="峰时，本会话有未定价调用，暂无已计价金额。可展开查看明细。" title="峰时，本会话有未定价调用，暂无已计价金额。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">未定价</span></span></span></div><div class="pv-state-row"><div class="pv-state-copy"><div class="pv-state-title">尚无计费调用</div><div class="pv-state-desc">显示当前时段和 ¥0.00。</div></div><span class="pv-state-pill"><span class="pv-pill" role="img" aria-label="峰时，本会话暂无计费调用。可展开查看明细。" title="峰时，本会话暂无计费调用。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥0.00</span></span></span></div></div>
+      </div>
+      <p class="pv-fine">屏幕阅读器会读出完整句子。点击读数展开；存在未定价调用时金额旁出现警示点，全部未定价时直接显示“未定价”。</p>
+    </section>
+  </div>
+
+  <section class="pv-block" aria-labelledby="pv-expanded-title">
+    <header class="pv-block-head"><span class="pv-num">03</span><h2 id="pv-expanded-title">展开后</h2></header>
+    <p class="pv-caption">面板从读数上方浮出，不占用消息区。样例会话包含三次已计价调用和一次未定价调用。</p>
+    <div class="pv-expanded-grid">
+      <div class="pv-panel-wrap">
+        <div class="pv-stage pv-theme pv-light"><section class="pv-panel" aria-label="会话费用（静态样例）"><div class="pv-period-line"><span class="pv-period-badge pv-period-peak"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg><span>峰时</span></span><div class="pv-next"><strong>1 小时 30 分钟后转谷时</strong><span>北京时间 · 周二 12:00</span></div></div><div class="pv-rule"></div><div class="pv-total"><span class="pv-total-label"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg><span>会话费用</span></span><span class="pv-total-value">≈¥3.24</span></div><div class="pv-total-meta">3 次已计价<span aria-hidden="true">·</span><span class="pv-meta-warn">1 次未定价</span></div><div class="pv-splits"><div class="pv-split"><span>峰时</span><strong>¥0.48</strong></div><div class="pv-split"><span>谷时</span><strong>¥2.76</strong></div><div class="pv-split pv-split-saved"><span>谷时已省</span><strong>¥2.76</strong></div></div><section class="pv-panel-section"><h3 class="pv-panel-h">按用量构成</h3><dl class="pv-rows"><div class="pv-row"><dt>缓存命中输入<span class="pv-row-sub">240,000 tokens</span></dt><dd>¥0.03</dd></div><div class="pv-row"><dt>缓存未命中输入<span class="pv-row-sub">430,000 tokens</span></dt><dd>¥1.60</dd></div><div class="pv-row"><dt>输出<span class="pv-row-sub">135,000 tokens</span></dt><dd>¥1.61</dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">按用途</h3><dl class="pv-rows"><div class="pv-row"><dt>对话生成<span class="pv-row-sub">2 次</span></dt><dd>¥3.21</dd></div><div class="pv-row"><dt>上下文压缩<span class="pv-row-sub">1 次</span></dt><dd>¥0.03</dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">按模型</h3><dl class="pv-rows"><div class="pv-row"><dt><code>deepseek-v4-pro</code><span class="pv-row-sub">deepseek-account · 1 次</span></dt><dd>¥2.73</dd></div><div class="pv-row"><dt><code>deepseek-flash</code><span class="pv-row-sub">deepseek-official · 2 次</span></dt><dd>¥0.51</dd></div><div class="pv-row"><dt><code>deepseek-unknown-demo</code><span class="pv-row-sub">deepseek-official · 1 次未定价</span></dt><dd><span class="pv-unpriced">未定价</span></dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">最近调用</h3><div class="pv-calls"><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-flash">deepseek-flash</span><span class="pv-call-price">≈¥0.48</span></div><div class="pv-call-meta"><span>12-29 10:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">峰时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-unknown-demo">deepseek-unknown-demo</span><span class="pv-call-price pv-unpriced">未定价</span></div><div class="pv-call-meta"><span>12-28 10:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">峰时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-flash">deepseek-flash</span><span class="pv-call-price">≈¥0.03</span></div><div class="pv-call-meta"><span>12-26 23:05</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>上下文压缩</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">谷时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-v4-pro">deepseek-v4-pro</span><span class="pv-call-price">≈¥2.73</span></div><div class="pv-call-meta"><span>12-26 23:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">谷时</span></div></div></div></section><div class="pv-warning"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 21 19.2H3L12 3.8Z"/><path d="M12 9v4.2"/><circle cx="12" cy="16.2" r=".8" fill="currentColor" stroke="none"/></svg><p>有 1 次调用未定价（模型不在价目表），未计入合计和费用构成。</p></div><p class="pv-footnote">预估计费：只包含本会话日志内已计价模型调用；未记录用量的调用与子会话不计。实际扣款、充值余额与赠送余额以 DeepSeek 平台账单为准。<span>价目核对 2026-12-26 · 当前价目自 2026-08-17 00:00（北京时间）起生效</span></p></section></div>
+        <p class="pv-demo-label">静态示意 · 浅色 · 实际安装后会锚定在读数上方并可滚动。</p>
+      </div>
+      <aside class="pv-card pv-notes"><h3 class="pv-notes-title">样例怎么算的</h3><p class="pv-note">这些数字全部是合成数据，用 <b>token 数 × 对应时段单价</b> 算出；不是本机会话，也没有调用模型。A′ 只作为「同一用量在谷时」的对照，不计入面板合计。</p><p class="pv-note">按「缓存命中 + 缓存未命中 + 输出」三段的元金额：</p><ul class="pv-formula-list"><li class="pv-formula"><span class="pv-formula-key">A · 峰时</span><span class="pv-formula-value">0.0016 + 0.2400 + 0.2400 = <strong>0.4816</strong></span></li><li class="pv-formula"><span class="pv-formula-key">A′ · 谷时</span><span class="pv-formula-value">0.0008 + 0.1200 + 0.1200 = <strong>0.2408</strong> <span>(国庆 10:00)</span></span></li><li class="pv-formula"><span class="pv-formula-key">B · 谷时</span><span class="pv-formula-value">0.0300 + 1.3500 + 1.3500 = <strong>2.7300</strong></span></li><li class="pv-formula"><span class="pv-formula-key">C · 谷时</span><span class="pv-formula-value">0.0000 + 0.0100 + 0.0200 = <strong>0.0300</strong></span></li></ul><p class="pv-note">面板会话合计：A + B + C = <b>3.2416</b>，显示为 ≈¥3.24。D 使用未知模型，未定价，未计入合计。</p><p class="pv-note">样例时间固定为 <b>2026-12-29 10:30（周二，北京时间）</b>：当前为峰时，下一次切换是 12:00 转谷时。</p><details class="pv-details"><summary>查看样例单价（元／百万 tokens，峰／谷）</summary><div class="pv-table-scroll"><table class="pv-price-table"><thead><tr><th>模型</th><th>缓存命中</th><th>缓存未命中</th><th>输出</th></tr></thead><tbody><tr><td><code>deepseek-flash</code></td><td>0.04 / 0.02</td><td>2 / 1</td><td>8 / 4</td></tr><tr><td><code>deepseek-v4-pro</code></td><td>0.30 / 0.15</td><td>9 / 4.5</td><td>27 / 13.5</td></tr></tbody></table></div><p class="pv-note" style="margin:10px 0 0">价目核对 2026-12-26，当前价目自 2026-08-17 00:00 北京时间起生效。完整样例、日期和逐步计算见 <a href="../docs/FEE-SAMPLES.md">docs/FEE-SAMPLES.md</a>。</p></details></aside>
+    </div>
+  </section>
+
+  <section class="pv-block" aria-labelledby="pv-variants-title">
+    <header class="pv-block-head"><span class="pv-num">04</span><h2 id="pv-variants-title">深色与窄屏</h2></header>
+    <p class="pv-caption">这不是新状态，只是同一套读数与面板在两种阅读条件下的样子。</p>
+    <div class="pv-variants"><article class="pv-card pv-variant"><h3>深色主题</h3><p>读数、时段徽章、警示和浮层都跟随 DSH 的主题 token。</p><div class="pv-dark-demo"><div class="pv-theme pv-dark"><div class="pv-variant-pills" aria-label="深色读数样例"><span class="pv-pill" role="img" aria-label="峰时，本会话预估费用约¥0.48。可展开查看明细。" title="峰时，本会话预估费用约¥0.48。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥0.48</span></span><span class="pv-pill" role="img" aria-label="谷时，本会话预估费用约¥0.24。可展开查看明细。" title="谷时，本会话预估费用约¥0.24。可展开查看明细。"><span class="pv-pill-icon pv-period-offPeak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="pv-pill-period">谷</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥0.24</span></span><span class="pv-pill" role="img" aria-label="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。" title="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。"><span class="pv-pill-icon pv-period-peak" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg></span><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥3.24</span><span class="pv-warn-dot" aria-hidden="true"></span></span></div></div><div class="pv-stage pv-theme pv-dark"><section class="pv-panel" aria-label="会话费用（静态样例）"><div class="pv-period-line"><span class="pv-period-badge pv-period-peak"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg><span>峰时</span></span><div class="pv-next"><strong>1 小时 30 分钟后转谷时</strong><span>北京时间 · 周二 12:00</span></div></div><div class="pv-rule"></div><div class="pv-total"><span class="pv-total-label"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg><span>会话费用</span></span><span class="pv-total-value">≈¥3.24</span></div><div class="pv-total-meta">3 次已计价<span aria-hidden="true">·</span><span class="pv-meta-warn">1 次未定价</span></div><div class="pv-splits"><div class="pv-split"><span>峰时</span><strong>¥0.48</strong></div><div class="pv-split"><span>谷时</span><strong>¥2.76</strong></div><div class="pv-split pv-split-saved"><span>谷时已省</span><strong>¥2.76</strong></div></div><section class="pv-panel-section"><h3 class="pv-panel-h">按用量构成</h3><dl class="pv-rows"><div class="pv-row"><dt>缓存命中输入<span class="pv-row-sub">240,000 tokens</span></dt><dd>¥0.03</dd></div><div class="pv-row"><dt>缓存未命中输入<span class="pv-row-sub">430,000 tokens</span></dt><dd>¥1.60</dd></div><div class="pv-row"><dt>输出<span class="pv-row-sub">135,000 tokens</span></dt><dd>¥1.61</dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">按用途</h3><dl class="pv-rows"><div class="pv-row"><dt>对话生成<span class="pv-row-sub">2 次</span></dt><dd>¥3.21</dd></div><div class="pv-row"><dt>上下文压缩<span class="pv-row-sub">1 次</span></dt><dd>¥0.03</dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">按模型</h3><dl class="pv-rows"><div class="pv-row"><dt><code>deepseek-v4-pro</code><span class="pv-row-sub">deepseek-account · 1 次</span></dt><dd>¥2.73</dd></div><div class="pv-row"><dt><code>deepseek-flash</code><span class="pv-row-sub">deepseek-official · 2 次</span></dt><dd>¥0.51</dd></div><div class="pv-row"><dt><code>deepseek-unknown-demo</code><span class="pv-row-sub">deepseek-official · 1 次未定价</span></dt><dd><span class="pv-unpriced">未定价</span></dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">最近调用</h3><div class="pv-calls"><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-flash">deepseek-flash</span><span class="pv-call-price">≈¥0.48</span></div><div class="pv-call-meta"><span>12-29 10:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">峰时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-unknown-demo">deepseek-unknown-demo</span><span class="pv-call-price pv-unpriced">未定价</span></div><div class="pv-call-meta"><span>12-28 10:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">峰时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-flash">deepseek-flash</span><span class="pv-call-price">≈¥0.03</span></div><div class="pv-call-meta"><span>12-26 23:05</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>上下文压缩</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">谷时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-v4-pro">deepseek-v4-pro</span><span class="pv-call-price">≈¥2.73</span></div><div class="pv-call-meta"><span>12-26 23:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">谷时</span></div></div></div></section><div class="pv-warning"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 21 19.2H3L12 3.8Z"/><path d="M12 9v4.2"/><circle cx="12" cy="16.2" r=".8" fill="currentColor" stroke="none"/></svg><p>有 1 次调用未定价（模型不在价目表），未计入合计和费用构成。</p></div><p class="pv-footnote">预估计费：只包含本会话日志内已计价模型调用；未记录用量的调用与子会话不计。实际扣款、充值余额与赠送余额以 DeepSeek 平台账单为准。<span>价目核对 2026-12-26 · 当前价目自 2026-08-17 00:00（北京时间）起生效</span></p></section></div></div></article><article class="pv-card pv-variant"><h3>窄屏（约 375px）</h3><p>时段仍只显示一个字（“峰”或“谷”），原生读数让出文字空间。顺序仍是 Token 用量 → 峰谷账本 → 上下文 → 会话统计。</p><div class="pv-phone"><div class="pv-phone-screen pv-theme pv-light"><div class="pv-phone-dock" aria-label="窄屏读数样例"><span class="pv-pill pv-native" title="原生读数（示意）"><span class="pv-pill-icon" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="6.5" ry="2.8"/><path d="M5.5 6v6c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8V6"/><path d="M5.5 12v6c0 1.5 2.9 2.8 6.5 2.8s6.5-1.3 6.5-2.8v-6"/></svg></span><span>58.3K</span></span><span class="pv-state-pill"><span class="pv-pill pv-pill-compact" role="img" aria-label="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。" title="峰时，本会话预估费用约¥3.24，另有 1 次调用未定价。可展开查看明细。"><span class="pv-pill-period">峰</span><span class="pv-pill-sep" aria-hidden="true"></span><span class="pv-pill-amount">¥3.24</span><span class="pv-warn-dot" aria-hidden="true"></span></span></span><span class="pv-context" role="img" aria-label="上下文占用 44%，原生读数示意" title="上下文已用 44%（原生读数示意）"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle class="pv-ring-track" cx="7" cy="7" r="5.5"/><circle class="pv-ring-fill" cx="7" cy="7" r="5.5" stroke-dasharray="15.21 34.56" transform="rotate(-90 7 7)"/></svg><span>44%</span></span><span class="pv-pill pv-native" title="原生读数（示意）"><span class="pv-pill-icon" aria-hidden="true"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 17.5a8 8 0 1 1 13.6 0"/><path d="M12 13.2l3.8-3.1"/><circle cx="12" cy="13.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>3 轮</span></span></div><section class="pv-panel" aria-label="会话费用（静态样例）"><div class="pv-period-line"><span class="pv-period-badge pv-period-peak"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></svg><span>峰时</span></span><div class="pv-next"><strong>1 小时 30 分钟后转谷时</strong><span>北京时间 · 周二 12:00</span></div></div><div class="pv-rule"></div><div class="pv-total"><span class="pv-total-label"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg><span>会话费用</span></span><span class="pv-total-value">≈¥3.24</span></div><div class="pv-total-meta">3 次已计价<span aria-hidden="true">·</span><span class="pv-meta-warn">1 次未定价</span></div><div class="pv-splits"><div class="pv-split"><span>峰时</span><strong>¥0.48</strong></div><div class="pv-split"><span>谷时</span><strong>¥2.76</strong></div><div class="pv-split pv-split-saved"><span>谷时已省</span><strong>¥2.76</strong></div></div><section class="pv-panel-section"><h3 class="pv-panel-h">按用量构成</h3><dl class="pv-rows"><div class="pv-row"><dt>缓存命中输入<span class="pv-row-sub">240,000 tokens</span></dt><dd>¥0.03</dd></div><div class="pv-row"><dt>缓存未命中输入<span class="pv-row-sub">430,000 tokens</span></dt><dd>¥1.60</dd></div><div class="pv-row"><dt>输出<span class="pv-row-sub">135,000 tokens</span></dt><dd>¥1.61</dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">按用途</h3><dl class="pv-rows"><div class="pv-row"><dt>对话生成<span class="pv-row-sub">2 次</span></dt><dd>¥3.21</dd></div><div class="pv-row"><dt>上下文压缩<span class="pv-row-sub">1 次</span></dt><dd>¥0.03</dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">按模型</h3><dl class="pv-rows"><div class="pv-row"><dt><code>deepseek-v4-pro</code><span class="pv-row-sub">deepseek-account · 1 次</span></dt><dd>¥2.73</dd></div><div class="pv-row"><dt><code>deepseek-flash</code><span class="pv-row-sub">deepseek-official · 2 次</span></dt><dd>¥0.51</dd></div><div class="pv-row"><dt><code>deepseek-unknown-demo</code><span class="pv-row-sub">deepseek-official · 1 次未定价</span></dt><dd><span class="pv-unpriced">未定价</span></dd></div></dl></section><section class="pv-panel-section"><h3 class="pv-panel-h">最近调用</h3><div class="pv-calls"><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-flash">deepseek-flash</span><span class="pv-call-price">≈¥0.48</span></div><div class="pv-call-meta"><span>12-29 10:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">峰时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-unknown-demo">deepseek-unknown-demo</span><span class="pv-call-price pv-unpriced">未定价</span></div><div class="pv-call-meta"><span>12-28 10:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">峰时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-flash">deepseek-flash</span><span class="pv-call-price">≈¥0.03</span></div><div class="pv-call-meta"><span>12-26 23:05</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>上下文压缩</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">谷时</span></div></div><div class="pv-call"><div class="pv-call-top"><span class="pv-call-model" title="deepseek-v4-pro">deepseek-v4-pro</span><span class="pv-call-price">≈¥2.73</span></div><div class="pv-call-meta"><span>12-26 23:00</span><span class="pv-meta-dot" aria-hidden="true">·</span><span>对话生成</span><span class="pv-meta-dot" aria-hidden="true">·</span><span class="pv-period-tag">谷时</span></div></div></div></section><div class="pv-warning"><svg class="pv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 21 19.2H3L12 3.8Z"/><path d="M12 9v4.2"/><circle cx="12" cy="16.2" r=".8" fill="currentColor" stroke="none"/></svg><p>有 1 次调用未定价（模型不在价目表），未计入合计和费用构成。</p></div><p class="pv-footnote">预估计费：只包含本会话日志内已计价模型调用；未记录用量的调用与子会话不计。实际扣款、充值余额与赠送余额以 DeepSeek 平台账单为准。<span>价目核对 2026-12-26 · 当前价目自 2026-08-17 00:00（北京时间）起生效</span></p></section></div></div></article></div>
+  </section>
+
+  <section class="pv-block" aria-labelledby="pv-confirm-title">
+    <header class="pv-block-head"><span class="pv-num">05</span><h2 id="pv-confirm-title">想请你确认</h2></header>
+    <div class="pv-card">
+      <ul class="pv-step-list">
+        <li class="pv-step"><span><b>位置：</b>底栏第二项，顺序为 Token 用量 → 峰谷账本 → 上下文占用 → 会话统计；不替换任何原生读数，会话统计只移动视觉位置。</span></li>
+        <li class="pv-step"><span><b>最小显示：</b>时段一个字（“峰”或“谷”）+ 金额，不带“≈”；估算说明保留在展开面板和读屏文本里；部分未定价有警示点，全部未定价显示“未定价”。</span></li>
+        <li class="pv-step"><span><b>展开信息：</b>当前时段与下次切换 → 合计 → 用量构成 / 用途 / 模型 → 最近调用 → 口径说明。</span></li>
+        <li class="pv-step"><span><b>样例口径：</b>峰谷按北京时间；样例 A/B/C/D 与 A′ 的计算见左侧；A′ 不计入面板合计。</span></li>
+      </ul>
+      <p class="pv-caption pv-caption-small" style="margin-top:14px">这轮只有静态预览，尚未写 Host 投影和 Client 组件，也没有修改你的 DSH profile。你确认版式和口径后，我再继续实现和安装。</p>
+    </div>
+  </section>
+
+  <footer class="pv-footer">
+    <p>费用样例由 <code>lib/price-schedule.js</code> 与 <code>lib/period-rules.js</code> 计算；与后续插件的真实计算共用同一套纯逻辑。</p>
+    <p>价目参考 <a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/">DeepSeek 模型 &amp; 价格</a>，核对 2026-12-26；峰谷时段以页面所写为准。完整样例与逐步计算见 <a href="../docs/FEE-SAMPLES.md">docs/FEE-SAMPLES.md</a>。</p>
+    <p>静态预览 · 尚未安装 · 非真实会话费用</p>
+  </footer>
+</main>
+</body>
+</html>
