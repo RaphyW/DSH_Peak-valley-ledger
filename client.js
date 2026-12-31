@@ -159,7 +159,7 @@ window.__ModuleLoader__.load({
 
     const CSS = `
       /*
-       * Visual order requested for the DSH 0.3.x composer dock:
+       * Visual order requested for the DSH 0.4.x composer dock:
        * Token usage -> this plugin -> context occupancy -> native session stats.
        * Slot rows are display:contents wrappers, so the real flex items are the
        * native stats anchors, our root, and the directly rendered context ring.
